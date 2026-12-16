@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>学习即修行 · 修士积分</title>
+<style id="brushFont">
+@font-face{font-family:'MSZ';font-style:normal;font-weight:400;font-display:swap;src:url("msz_tyz.woff") format('woff');}
+</style>
+<style>
+:root{
+  --gold:#d9b574; --gold-2:#f6e7c1; --gold-dim:#8d7444;
+  --jade:#5fbf8a; --jade-2:#b9f0d2;
+  --red:#c0483a;
+  --ink:#050b09; --panel:rgba(9,20,17,.86);
+  --line:rgba(217,181,116,.28);
+  --ring-left:var(--jade); --ring-used:var(--red);
+  --tex:url("paper.webp");
+  font-synthesis:none;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:"MSZ","田英章硬笔楷书简体","Noto Serif SC","Songti SC",serif;
+  background:var(--ink); color:#ece5d4; overflow:hidden; letter-spacing:.06em;
+  -webkit-font-smoothing:antialiased;
+}
+/* ================= 背景层 ================= */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#030a07;}
+#bg .plate{
+  position:absolute;inset:-3%;width:106%;height:106%;
+  object-fit:cover;object-position:center 44%;will-change:transform;transform:translateZ(0);
+  animation:plateDrift 110s ease-in-out infinite alternate;
+}
+@keyframes plateDrift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-1.4%,-1.2%,0)}}
+#bg .island{position:absolute;object-fit:contain;pointer-events:none;
+  filter:none;}
+#bg .is1{will-change:transform;width:27vw;left:-5vw;top:6vh;opacity:.62;animation:bob 28s ease-in-out infinite;}
+#bg .is2{width:15vw;right:-2.5vw;top:50vh;opacity:.45;animation:bob 38s ease-in-out infinite reverse;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+#bg .mistband{position:absolute;left:-30%;width:160%;height:44vh;pointer-events:none;
+  object-fit:fill;opacity:.10;}
+#bg .m1{top:16vh;animation:mistDrift 130s linear infinite;}
+#bg .m2{top:56vh;opacity:.15;animation:mistDrift 190s linear infinite reverse;}
+@keyframes mistDrift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+#bg .crane{position:absolute;width:13vw;top:14vh;pointer-events:none;opacity:.55;will-change:transform;
+  animation:flyAcross 78s linear infinite;}
+@keyframes flyAcross{
+  0%{transform:translate(-28vw,8vh) scale(.85)}
+  50%{transform:translate(48vw,-3vh) scale(1)}
+  100%{transform:translate(125vw,6vh) scale(.8)}
+}
+#bg .pine{position:absolute;object-fit:contain;pointer-events:none;
+  filter:brightness(.5);}
+#bg .p1{width:34vw;left:-4vw;bottom:-9vh;transform:rotate(-6deg);opacity:.9;}
+#bg .p2{width:26vw;right:-4vw;bottom:-10vh;transform:scaleX(-1) rotate(-6deg);opacity:.72;}
+#bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(70% 45% at 50% 4%, rgba(56,170,132,.18), transparent 62%),
+    radial-gradient(130% 60% at 50% 110%, rgba(16,64,46,.42), transparent 72%),
+    radial-gradient(100% 95% at 50% 45%, rgba(3,12,8,.16), rgba(2,7,5,.72) 92%);
+}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(125% 105% at 50% 48%, transparent 52%, rgba(0,0,0,.62) 100%);}
+/* ================= 骨架 ================= */
+#app{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:104px 1fr;grid-template-rows:84px 1fr;}
+header{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px 0 24px;border-bottom:1px solid rgba(217,181,116,.16);
+  background:linear-gradient(180deg,rgba(5,13,10,.8),rgba(5,13,10,.1));
+}
+.brand{display:flex;align-items:center;gap:18px;}
+.brand .logo{height:52px;width:auto;display:block;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(217,181,116,.22));}
+.brand .sub{font-size:13px;letter-spacing:.34em;color:rgba(217,181,116,.6);}
+.hdr-right{display:flex;align-items:center;gap:12px;}
+.pill{
+  display:flex;align-items:center;gap:9px;padding:6px 18px 6px 10px;border-radius:40px;
+  border:1px solid var(--line);background:rgba(10,24,19,.85);
+  font-size:14px;color:#cbb98e;letter-spacing:.1em;
+}
+.pill .coin{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 0 7px rgba(217,181,116,.5));}
+.pill b{font-size:19px;color:var(--gold-2);font-weight:400;}
+.iconbtn{
+  width:42px;height:42px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(10,24,19,.8);color:#cbb98e;cursor:pointer;display:grid;place-items:center;
+  font-size:16px;transition:.22s;
+}
+.iconbtn:hover{color:var(--gold-2);border-color:rgba(217,181,116,.62);box-shadow:inset 0 0 18px rgba(217,181,116,.16);}
+.iconbtn.on{background:linear-gradient(180deg,#3f6049,#1b2f26);color:#b9f0d2;border-color:rgba(127,208,168,.55);}
+/* ================= 左侧导航 ================= */
+nav{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 0;
+  border-right:1px solid rgba(217,181,116,.16);
+  background:linear-gradient(90deg,rgba(4,11,8,.72),rgba(4,11,8,.18));
+}
+.navitem{
+  width:76px;height:92px;border-radius:12px;border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;color:rgba(203,185,142,.6);transition:.25s;position:relative;
+}
+.navitem img{width:42px;height:42px;object-fit:contain;opacity:.62;
+  filter:grayscale(.45) brightness(.85);transition:.25s;}
+.navitem span.t{font-size:14px;letter-spacing:.16em;}
+.navitem:hover{color:var(--gold-2);background:rgba(217,181,116,.06);}
+.navitem:hover img{opacity:.9;filter:none;}
+.navitem.active{
+  color:#f8ecd0;border-color:rgba(217,181,116,.45);
+  background:linear-gradient(180deg,rgba(62,92,71,.4),rgba(10,24,19,.55));
+  box-shadow:0 0 24px rgba(127,208,168,.12), inset 0 0 20px rgba(217,181,116,.1);
+}
+.navitem.active img{opacity:1;filter:drop-shadow(0 0 10px rgba(217,181,116,.55));}
+.navitem.active::before{
+  content:"";position:absolute;left:-1px;top:20px;bottom:20px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,transparent,var(--gold),transparent);
+}
+main{position:relative;overflow:hidden;}
+.view{position:absolute;inset:0;padding:20px 24px;display:flex;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;contain:layout paint style;}
+.view{gap:20px;}
+.view.active{visibility:visible;opacity:1;pointer-events:auto;}
+/* ================= 面板 ================= */
+.panel{
+  background:linear-gradient(180deg,rgba(10,26,20,.965),rgba(6,16,12,.985));
+  border:1px solid var(--line);border-radius:14px;
+  position:relative;contain:paint;
+  box-shadow:0 20px 52px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.06);
+}
+.panel::before,.panel::after{
+  content:"";position:absolute;width:15px;height:15px;pointer-events:none;
+  border:1px solid rgba(217,181,116,.55);
+}
+.panel::before{left:6px;top:6px;border-right:none;border-bottom:none;border-radius:4px 0 0 0;}
+.panel::after{right:6px;bottom:6px;border-left:none;border-top:none;border-radius:0 0 4px 0;}
+.panel-h{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 20px;border-bottom:1px solid rgba(217,181,116,.18);
+  background:linear-gradient(90deg,rgba(217,181,116,.08),transparent 70%);
+}
+.panel-h h3{font-size:19px;letter-spacing:.2em;color:#eddbaf;font-weight:400;}
+.panel-h .hint{font-size:12px;color:rgba(203,185,142,.5);letter-spacing:.1em;}
+.panel-b{padding:16px 20px;overflow:auto;}
+.panel-b::-webkit-scrollbar{width:6px;}
+.panel-b::-webkit-scrollbar-thumb{background:rgba(217,181,116,.24);border-radius:6px;}
+/* ================= 修行台 ================= */
+#view-tai{display:grid;grid-template-columns:290px 1fr 272px;gap:18px;padding:18px 22px;}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0;}
+.stageisland{position:absolute;left:50%;bottom:-12%;transform:translateX(-50%);
+  width:70%;max-width:600px;opacity:.10;pointer-events:none;
+  filter:brightness(.7);
+  animation:bob 34s ease-in-out infinite;}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;}
+.stage .stagename{font-size:26px;letter-spacing:.2em;color:#f0e1bb;margin-top:-4px;}
+.stage .stagesub{font-size:13px;letter-spacing:.26em;color:rgba(217,181,116,.62);}
+/* 玉璧 */
+.disc{position:relative;width:min(46vh,392px);height:min(46vh,392px);display:grid;place-items:center;margin-top:8px;}
+.discimg{
+  width:89%;height:89%;object-fit:contain;
+
+}
+.discrot{position:absolute;inset:3%;border-radius:50%;border:1px dashed rgba(217,181,116,.2);
+  animation:spin 100s linear infinite;pointer-events:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ringsvg{position:absolute;inset:-2%;width:104%;height:104%;transform:rotate(-90deg);overflow:visible;}
+.rtrack{fill:none;stroke:rgba(217,181,116,.13);stroke-width:2;}
+.rleft{fill:none;stroke:var(--ring-left);stroke-width:3.5;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(95,191,138,.5));}
+.rused{fill:none;stroke:var(--ring-used);stroke-width:3.5;stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(192,72,58,.55));}
+.timewrap{position:absolute;width:45%;aspect-ratio:1;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(circle at 50% 32%, rgba(8,22,17,.78), rgba(2,7,5,.9));
+  border:1px solid rgba(217,181,116,.3);
+  box-shadow:0 0 22px rgba(0,0,0,.7), inset 0 0 20px rgba(0,0,0,.7);
+  text-shadow:0 2px 18px rgba(0,0,0,.95);}
+.clock1{font-size:30px;line-height:1.12;color:#fbefd4;letter-spacing:.02em;}
+.clock1 small{font-size:14px;color:rgba(217,181,116,.85);margin-left:2px;}
+.clock2{font-size:15px;color:rgba(233,220,190,.9);letter-spacing:.04em;line-height:1.1;margin-top:4px;}
+.timelabel{font-size:10px;letter-spacing:.34em;color:rgba(217,181,116,.66);margin-top:4px;}
+.controls{display:flex;gap:12px;margin-top:10px;}
+.normalbox{display:none;flex-direction:column;align-items:center;gap:12px;margin:6px 0;}
+.normalbox img{width:min(27vh,208px);filter:drop-shadow(0 16px 40px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(217,181,116,.28));
+  animation:float 5s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.normalbox .nh{font-size:15px;letter-spacing:.18em;color:rgba(233,220,190,.8);}
+/* 按钮 */
+.btn{
+  padding:8px 24px;border-radius:9px;border:1px solid rgba(217,181,116,.45);
+  background:rgba(13,29,23,.9);color:#eedcb2;font-size:15px;letter-spacing:.14em;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.btn:hover{background:rgba(42,68,52,.92);color:#fff8e6;box-shadow:0 0 20px rgba(217,181,116,.22);}
+.btn.gold{background:linear-gradient(180deg,#e8cf94,#b8934f);color:#241a07;border-color:#e8cf94;}
+.btn.gold:hover{background:linear-gradient(180deg,#f8e6b8,#cfa75e);color:#1a1105;}
+.btn.jade{background:linear-gradient(180deg,#4f9377,#245243);color:#e8fff4;border-color:rgba(127,208,168,.6);}
+.btn.ghost{background:transparent;color:rgba(203,185,142,.75);border-color:rgba(203,185,142,.3);}
+.btn.sm{padding:4px 14px;font-size:13px;letter-spacing:.06em;border-radius:7px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.btn.danger{color:#e8a596;border-color:rgba(201,85,63,.5);}
+.btn.danger:hover{background:rgba(120,40,30,.5);color:#ffd9d0;}
+/* 任务行 */
+.taskrow{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+  border:1px solid rgba(217,181,116,.13);background:rgba(255,255,255,.02);margin-bottom:8px;
+}
+.taskrow .nm{flex:1;min-width:0;font-size:15px;color:#eee2c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.taskrow .mt{font-size:13px;color:rgba(203,185,142,.62);letter-spacing:.06em;margin-top:2px;}
+.chip{font-size:12px;padding:1px 8px;border-radius:20px;border:1px solid;letter-spacing:.06em;}
+.chip.daily{color:#9fd6b8;border-color:rgba(127,208,168,.45);background:rgba(60,120,95,.18);}
+.chip.weekly{color:#e6cf9b;border-color:rgba(217,181,116,.45);background:rgba(120,95,45,.18);}
+.chip.temp{color:#d9a9c6;border-color:rgba(200,140,180,.4);background:rgba(110,60,90,.18);}
+.chip.timed{color:#9fd0e6;border-color:rgba(140,190,220,.42);background:rgba(50,95,120,.2);}
+.chip.normal{color:#d9c7a0;border-color:rgba(217,181,116,.35);background:rgba(90,80,50,.22);}
+.chip.st-open{color:#a8c6d6;border-color:rgba(140,180,200,.4);}
+.chip.st-taken{color:#f0d79a;border-color:rgba(217,181,116,.5);}
+.chip.st-submitted{color:#c9b6ff;border-color:rgba(160,140,230,.5);}
+.chip.st-done{color:rgba(203,185,142,.5);border-color:rgba(203,185,142,.25);}
+.chip.st-failed{color:#e59b8b;border-color:rgba(192,72,58,.55);background:rgba(120,40,30,.22);}
+.empty{text-align:center;color:rgba(203,185,142,.4);font-size:14px;letter-spacing:.16em;padding:26px 0;}
+/* 统计 */
+.stat{display:flex;align-items:baseline;justify-content:space-between;padding:8px 0;
+  border-bottom:1px dashed rgba(217,181,116,.14);}
+.stat:last-child{border:none;}
+.stat .k{font-size:14px;color:rgba(203,185,142,.66);letter-spacing:.1em;}
+.stat .v{font-size:23px;color:#f4e5ba;}
+.stat .v small{font-size:12px;color:rgba(203,185,142,.5);margin-left:3px;}
+/* 音乐 */
+.track{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;cursor:pointer;
+  border:1px solid rgba(217,181,116,.13);margin-bottom:7px;transition:.2s;}
+.track:hover{border-color:rgba(217,181,116,.38);background:rgba(255,255,255,.03);}
+.track.on{border-color:rgba(127,208,168,.55);background:linear-gradient(90deg,rgba(50,100,80,.35),transparent);}
+.track .dot{width:7px;height:7px;border-radius:50%;background:rgba(203,185,142,.3);flex:none;}
+.track.on .dot{background:var(--jade);box-shadow:0 0 10px var(--jade);}
+.track .tn{font-size:15px;color:#eadfc0;flex:1;}
+.track .td{font-size:12px;color:rgba(203,185,142,.45);letter-spacing:.06em;}
+/* ================= 任务榜 ================= */
+#view-bang{display:grid;grid-template-columns:1fr 342px;gap:18px;padding:18px 22px;}
+.tabs{display:flex;gap:6px;}
+.tab{padding:4px 16px;border-radius:20px;font-size:14px;letter-spacing:.1em;cursor:pointer;
+  color:rgba(203,185,142,.68);border:1px solid transparent;}
+.tab:hover{color:var(--gold-2);}
+.tab.on{color:#20180a;background:linear-gradient(180deg,#e8cf94,#b8934f);}
+.brow{
+  display:grid;grid-template-columns:46px 1fr 92px 96px 86px 100px;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:11px;border:1px solid rgba(217,181,116,.11);
+  background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,0));
+  margin-bottom:9px;transition:.2s;
+}
+.brow:hover{border-color:rgba(217,181,116,.38);background:linear-gradient(90deg,rgba(217,181,116,.09),transparent);}
+.brow .sig{width:42px;height:42px;border-radius:9px;display:grid;place-items:center;font-size:21px;
+  color:#f0dcae;border:1px solid rgba(217,181,116,.3);
+  background:radial-gradient(circle at 30% 20%,rgba(90,140,110,.35),rgba(10,22,18,.92));}
+.brow .bn{font-size:16px;color:#f0e5cc;}
+.brow .bmeta{font-size:12px;color:rgba(203,185,142,.5);margin-top:2px;display:flex;gap:6px;align-items:center;}
+.brow .cell{font-size:15px;color:#dcc9a0;}
+.brow .cell small{font-size:11px;color:rgba(203,185,142,.45);}
+.brow .rule{font-size:12px;color:rgba(203,185,142,.42);}
+.log{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(217,181,116,.13);}
+.log .lt{font-size:14px;color:#e8dcbd;flex:1;}
+.log .lt small{display:block;font-size:11px;color:rgba(203,185,142,.42);margin-top:2px;}
+.log .lv{font-size:16px;}
+.plus{color:#8fe0b4;}
+.minus{color:#e08f7c;}
+/* ================= 商城 ================= */
+#view-shop{display:grid;grid-template-columns:1fr 306px;gap:18px;padding:18px 22px;}
+.goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px;}
+.good{border:1px solid rgba(217,181,116,.18);border-radius:12px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(180deg,rgba(20,38,31,.92),rgba(8,18,15,.96));transition:.25s;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);}
+.good:hover{transform:translateY(-3px);border-color:rgba(217,181,116,.55);box-shadow:0 16px 34px rgba(0,0,0,.55);}
+.good .img{position:relative;aspect-ratio:1/.8;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(70,120,95,.26),rgba(4,10,8,.92));}
+.good .img img{width:100%;height:100%;object-fit:cover;opacity:.95;}
+.good .img.placeholder img{width:62%;height:62%;object-fit:contain;opacity:.8;}
+.good .body{padding:9px 12px 12px;}
+.good .gn{font-size:17px;color:#f2e6c9;}
+.good .gk{font-size:12px;color:rgba(203,185,142,.48);margin-top:2px;}
+.good .foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.good .price{display:flex;align-items:center;gap:5px;font-size:19px;color:#f5e2ab;}
+.good .price img{width:17px;height:17px;object-fit:contain;}
+.good.out{opacity:.45;cursor:not-allowed;}
+.good.out .img::after{content:"已 售 罄";position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(0,0,0,.6);color:#e6cfa0;letter-spacing:.3em;font-size:15px;}
+/* ================= 家长中心 ================= */
+#view-parent{display:block;padding:18px 22px;overflow:auto;}
+.parentwrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:13px;}
+.lockcard{max-width:452px;margin:4vh auto;text-align:center;padding:34px 32px;}
+.lockcard img{width:116px;height:116px;margin:0 auto 14px;display:block;
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,.75));}
+.lockcard h2{font-size:30px;letter-spacing:.3em;color:#f4e5bd;font-weight:400;margin-bottom:6px;}
+.lockcard p{font-size:14px;color:rgba(203,185,142,.6);letter-spacing:.12em;margin-bottom:20px;}
+.pwinput{width:100%;text-align:center;letter-spacing:.7em;font-size:22px;padding:11px;border-radius:9px;
+  background:rgba(0,0,0,.45);border:1px solid rgba(217,181,116,.3);color:#f6e9c8;
+  font-family:inherit;outline:none;}
+.pwinput:focus{border-color:rgba(217,181,116,.72);box-shadow:0 0 18px rgba(217,181,116,.2);}
+.acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(10,26,20,.97),rgba(6,16,12,.985));box-shadow:0 14px 40px rgba(0,0,0,.42);}
+.acc-h{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;user-select:none;}
+.acc-h .no{width:27px;height:27px;border-radius:50%;border:1px solid rgba(217,181,116,.45);
+  display:grid;place-items:center;font-size:14px;color:#e8d5a6;flex:none;}
+.accnum{font-family:'MSZ',serif;font-size:13px;color:rgba(224,143,124,.9);margin-left:8px;letter-spacing:.05em;}
+.acc-h h4{font-size:19px;letter-spacing:.24em;color:#eeddb4;font-weight:400;flex:1;}
+.acc-h .arw{color:rgba(217,181,116,.6);transition:.25s;font-size:13px;}
+.acc.open .arw{transform:rotate(180deg);}
+.acc-b{display:none;padding:4px 20px 20px;border-top:1px solid rgba(217,181,116,.16);}
+.acc.open .acc-b{display:block;}
+.frow{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:118px;}
+.field label{font-size:13px;color:rgba(203,185,142,.65);letter-spacing:.12em;}
+.inp{padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.44);
+  border:1px solid rgba(217,181,116,.22);color:#efe3c6;font-size:15px;outline:none;font-family:inherit;}
+.inp:focus{border-color:rgba(217,181,116,.62);}
+select.inp{appearance:none;cursor:pointer;}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+input[type=number]{-moz-appearance:textfield;}
+.mini{font-size:12px;color:rgba(203,185,142,.45);letter-spacing:.04em;margin-top:8px;line-height:1.8;}
+.subhead{font-size:13px;letter-spacing:.24em;color:rgba(217,181,116,.6);margin:16px 0 8px;}
+.delrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
+  border-radius:9px;border:1px solid rgba(217,181,116,.11);margin-bottom:8px;}
+.delrow .dt{font-size:15px;color:#ece0c4;}
+/* 上传器 */
+.uploader{position:relative;width:104px;height:104px;border-radius:10px;cursor:pointer;
+  border:1px dashed rgba(217,181,116,.4);display:grid;place-items:center;overflow:hidden;
+  background:rgba(0,0,0,.35);transition:.2s;}
+.uploader:hover{border-color:rgba(217,181,116,.8);background:rgba(40,66,50,.4);}
+.uploader img{width:100%;height:100%;object-fit:cover;}
+.uploader .up{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:11px;
+  background:rgba(0,0,0,.62);color:#e6d3a4;padding:2px 0;letter-spacing:.1em;}
+/* ================= 弹层 ================= */
+#toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,20px);z-index:99;
+  padding:10px 26px;border-radius:30px;border:1px solid rgba(217,181,116,.45);
+  background:rgba(9,22,17,.96);color:#f2e4bf;font-size:15px;letter-spacing:.1em;
+  opacity:0;pointer-events:none;transition:.32s;box-shadow:0 10px 34px rgba(0,0,0,.6);}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+#setup{position:fixed;inset:0;z-index:80;display:none;place-items:center;
+  background:radial-gradient(60% 60% at 50% 42%,rgba(10,26,20,.93),rgba(2,6,5,.975));
+}
+#setup.show{display:grid;}
+.setupcard{width:540px;padding:36px 42px;text-align:center;border:1px solid rgba(217,181,116,.38);
+  border-radius:16px;background:linear-gradient(180deg,rgba(9,22,17,.98),rgba(5,13,10,.99));
+  background-size:auto,300px;
+  box-shadow:0 30px 90px rgba(0,0,0,.78), inset 0 0 60px rgba(217,181,116,.06);}
+.setupcard .seal{width:92px;height:92px;margin:0 auto 12px;}
+.setupcard h2{font-size:34px;letter-spacing:.28em;color:#f6e8c2;font-weight:400;margin-bottom:4px;}
+.setupcard .tip{font-size:13px;color:rgba(203,185,142,.55);letter-spacing:.18em;margin-bottom:22px;}
+.setupcard .field{text-align:left;margin-bottom:14px;}
+</style>
+</head>
+<body>
+<div id="bg">
+  <img class="plate" src="bg.webp" alt="" loading="lazy" decoding="async">
+  <img class="island is1" src="island.webp" alt="" loading="lazy" decoding="async">
+  <img class="island is2" src="island.webp" alt="" loading="lazy" decoding="async">
+  <img class="mistband m1" src="mist.webp" alt="" loading="lazy" decoding="async">
+  
+  <img class="crane" src="crane.webp" alt="" loading="lazy" decoding="async">
+  <img class="pine p1" src="pine.webp" alt="" loading="lazy" decoding="async">
+  <img class="pine p2" src="pine.webp" alt="" loading="lazy" decoding="async">
+</div>
+<div class="vignette"></div>
+
+<div id="app">
+  <header>
+    <div class="brand">
+      <img class="logo" src="logo.webp" alt="学习即修行" loading="lazy" decoding="async">
+      <span class="sub">修 士 积 分 · 任 务 · 商 城</span>
+    </div>
+    <div class="hdr-right">
+      <div class="pill">
+        <img class="coin" src="coin.webp" alt="" loading="lazy" decoding="async">
+        <span id="hdrName">小修士</span><b id="hdrPoints">0</b><span style="font-size:12px;opacity:.55">积分</span>
+      </div>
+      <button class="iconbtn" id="btnMusic" title="冥想音乐 开 / 关" style="font-size:18px;">音</button>
+      <button class="iconbtn" id="btnPip" title="置顶悬浮小窗" style="font-size:18px;">顶</button>
+    </div>
+  </header>
+
+  <nav>
+    <div class="navitem active" data-view="tai">
+      <img src="icon-bi.webp" alt="" loading="lazy" decoding="async"><span class="t">修行台</span></div>
+    <div class="navitem" data-view="bang">
+      <img src="icon-bang.webp" alt="" loading="lazy" decoding="async"><span class="t">任务榜</span></div>
+    <div class="navitem" data-view="shop">
+      <img src="icon-shi.webp" alt="" loading="lazy" decoding="async"><span class="t">商城</span></div>
+    <div class="navitem" data-view="parent">
+      <img src="icon-zhang.webp" alt="" loading="lazy" decoding="async"><span class="t">家长</span></div>
+  </nav>
+
+  <main>
+    <!-- ================= 视图：修行台 ================= -->
+    <section class="view active" id="view-tai">
+      <div class="col">
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-h"><h3>今日功课</h3><span class="hint" id="todayCount"></span></div>
+          <div class="panel-b" id="todayTasks" style="flex:1;"></div>
+        </div>
+      </div>
+
+      <div class="panel stage">
+        <img class="stageisland" src="island.webp" alt="" loading="lazy" decoding="async">
+        <div class="stagesub" id="stageSub">静 心 · 专 注 · 精 进</div>
+        <div class="stagename" id="stageName">尚未接单</div>
+
+        <div class="disc" id="discBox">
+          <div class="discrot"></div>
+          <svg class="ringsvg" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="rtrack" cx="120" cy="120" r="113"></circle>
+            <circle class="rleft" id="rleft" cx="120" cy="120" r="113"></circle>
+            <circle class="rused" id="rused" cx="120" cy="120" r="113"></circle>
+          </svg>
+          <img class="discimg" src="jade.webp" alt="玉璧" loading="lazy" decoding="async">
+          <div class="timewrap">
+            <div class="clock1" id="clock1">〇<small>分</small></div>
+            <div class="clock2" id="clock2">〇〇 秒</div>
+            <div class="timelabel" id="clockLabel">待 启</div>
+          </div>
+        </div>
+
+        <div class="normalbox" id="normalBox">
+          <img src="medal.webp" alt="赏牌" loading="lazy" decoding="async">
+          <div class="nh">此课不计时 · 完成即交家长核验</div>
+        </div>
+
+        <div class="controls" id="stageCtl"></div>
+      </div>
+
+      <div class="col">
+        <div class="panel">
+          <div class="panel-h"><h3>修行录</h3></div>
+          <div class="panel-b">
+            <div class="stat"><span class="k">当前积分</span><span class="v" id="stPoints">0</span></div>
+            <div class="stat"><span class="k">今日完成</span><span class="v" id="stToday">0<small>次</small></span></div>
+            <div class="stat"><span class="k">连续修行</span><span class="v" id="stStreak">0<small>天</small></span></div>
+            <div class="stat"><span class="k">累计专注</span><span class="v" id="stTotal">0<small>分钟</small></span></div>
+          </div>
+        </div>
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-h"><h3>冥想音乐</h3><span class="hint" id="musicState">静</span></div>
+          <div class="panel-b" id="musicList" style="flex:1;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 视图：任务榜 ================= -->
+    <section class="view" id="view-bang">
+      <div class="panel" style="display:flex;flex-direction:column;min-height:0;">
+        <div class="panel-h">
+          <h3>任务榜</h3>
+          <div class="tabs" id="bangTabs">
+            <div class="tab on" data-t="all">全部</div>
+            <div class="tab" data-t="daily">日常</div>
+            <div class="tab" data-t="weekly">周常</div>
+            <div class="tab" data-t="temp">临时</div>
+          </div>
+        </div>
+        <div class="panel-b" id="bangList" style="flex:1;"></div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:18px;min-height:0;">
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-h"><h3>积分明细</h3><span class="hint">每一分，皆自修行</span></div>
+          <div class="panel-b" id="logList" style="flex:1;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 视图：商城 ================= -->
+    <section class="view" id="view-shop">
+      <div class="panel" style="display:flex;flex-direction:column;min-height:0;">
+        <div class="panel-h"><h3>兑换商城</h3><span class="hint">以修行换所愿</span></div>
+        <div class="panel-b" style="flex:1;"><div class="goods" id="goods"></div></div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:18px;min-height:0;">
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-h"><h3>待交付凭证</h3></div>
+          <div class="panel-b" id="orderList" style="flex:1;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 视图：家长中心 ================= -->
+    <section class="view" id="view-parent">
+      <div class="parentwrap" id="parentWrap"></div>
+    </section>
+  </main>
+</div>
+
+<audio id="au-cloud" loop preload="none" src="cloud.mp3"></audio>
+<audio id="au-dawn" loop preload="none" src="dawn.mp3"></audio>
+<audio id="au-bowl" loop preload="none" src="bowl.mp3"></audio>
+<div id="toast"></div>
+
+<!-- 首次设置 -->
+<div id="setup">
+  <div class="setupcard">
+    <img class="seal" src="sage.webp" alt="" loading="lazy" decoding="async">
+    <h2>开 山 立 派</h2>
+    <div class="tip">初次启程 · 请立家长口令与修士名号</div>
+    <div class="field"><label>修士名号（孩子称呼）</label>
+      <input class="inp" id="setupName" maxlength="8" placeholder="例：小修士" /></div>
+    <div class="field"><label>家长口令（四至六位数字）</label>
+      <input class="inp" id="setupPwd" maxlength="6" inputmode="numeric" placeholder="例：八八八八" /></div>
+    <button class="btn gold" id="setupGo" style="width:100%;margin-top:18px;padding:11px;">开 始 修 行</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   学习即修行 · 单文件应用 v2
+   毛笔字体 / 生图素材 / 汉字计时 / 赤青双弧 / 计时与普通两类任务
+   ============================================================ */
+const IMG = {
+  jade:"jade.webp",
+  coin:"coin.webp",
+  sage:"sage.webp",
+  medal:"medal.webp"
+};
+const KEY = "xuexi-jixiu-v2";
+const CIRC = 2 * Math.PI * 113;
+
+const defState = () => ({
+  ready:false, name:"小修士", pwd:"",
+  points:0, logs:[], tasks:[], shop:[], orders:[],
+  timer:null, activeTaskId:null, music:"cloud", totalMinutes:0
+});
+let S = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return defState();
+    return Object.assign(defState(), JSON.parse(raw));
+  }catch(e){ return defState(); }
+}
+let renderVer=0;
+const viewVer={};   // 每个界面已渲染到的版本号
+function save(silent){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(!silent) renderVer++; }
+
+/* ---------- 汉语数字 ---------- */
+const CN = ["零","一","二","三","四","五","六","七","八","九"];
+function cnNum(n){
+  n = Math.max(0, Math.floor(n));
+  if(n < 10) return CN[n];
+  if(n < 20) return "十" + (n % 10 ? CN[n % 10] : "");
+  if(n < 100){ const t = Math.floor(n / 10), o = n % 10; return CN[t] + "十" + (o ? CN[o] : ""); }
+  const h = Math.floor(n / 100), r = n % 100;
+  return CN[h] + "百" + (r ? (r < 10 ? "零" + CN[r] : cnNum(r)) : "");
+}
+function cn2(n){ n = Math.max(0, Math.round(n)); return n < 10 ? "零" + CN[n] : cnNum(n); }
+function cnClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  return { m: cnNum(Math.floor(sec / 60)), s: cn2(sec % 60) };
+}
+
+/* ---------- 日期 ---------- */
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function weekKey(){ const d=new Date(); const t=new Date(d); const w=(d.getDay()+6)%7; t.setDate(d.getDate()-w); return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(); }
+function fmtClock(ts){
+  const d=new Date(ts);
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+cnNum(d.getHours())+"时"+cn2(d.getMinutes())+"分";
+}
+
+/* ---------- 任务状态 ---------- */
+function effStatus(t){
+  if(t.status==="taken" || t.status==="submitted") return t.status;
+  if(t.status==="done"){
+    if(t.type==="daily") return t.doneKey===todayKey() ? "done" : "open";
+    if(t.type==="weekly") return t.doneKey===weekKey() ? "done" : "open";
+    return "done";
+  }
+  if(t.status==="failed"){
+    if(t.type==="daily") return t.failKey===todayKey() ? "failed" : "open";
+    if(t.type==="weekly") return t.failKey===weekKey() ? "failed" : "open";
+    return "failed";
+  }
+  return "open";
+}
+const ST_TXT = {open:"待接单", taken:"进行中", submitted:"待核验", done:"已完成", failed:"未成"};
+const TYPE_TXT = {daily:"日常", weekly:"周常", temp:"临时"};
+const MODE_TXT = {timed:"计时", normal:"普通"};
+
+/* ================= 冥想音乐（内嵌音频） ================= */
+const Music = {
+  track:null, bellCtx:null,
+  el(id){ return document.getElementById("au-"+id); },
+  playing(){ return !!this.track; },
+  start(id){
+    const a=this.el(id); if(!a) return;
+    if(this.track && this.track!==id) this.stop(true);
+    this.track=id;
+    try{ a.currentTime=0; }catch(e){}
+    a.volume=0.0001;
+    const pr=a.play();
+    if(pr && pr.catch) pr.catch(()=>toast("浏览器阻止播放，请再点一次「音」"));
+    this.fade(a,0.8,2000);
+  },
+  stop(silent){
+    const id=this.track; this.track=null;
+    if(!id) return;
+    const a=this.el(id); if(!a) return;
+    this.fade(a,0,silent?250:800,()=>{ try{ a.pause(); }catch(e){} });
+  },
+  fade(a,to,ms,cb){
+    const from=a.volume, t0=performance.now();
+    const step=()=>{
+      const k=Math.min(1,(performance.now()-t0)/ms);
+      a.volume=Math.max(0.0001, from+(to-from)*k);
+      if(k<1) requestAnimationFrame(step); else if(cb) cb();
+    };
+    requestAnimationFrame(step);
+  },
+  bell(base,vol,dur){
+    try{
+      if(!this.bellCtx){
+        const AC=window.AudioContext||window.webkitAudioContext;
+        this.bellCtx=new AC();
+        this.bellGain=this.bellCtx.createGain();
+        this.bellGain.gain.value=0.9;
+        this.bellGain.connect(this.bellCtx.destination);
+      }
+      const c=this.bellCtx; if(c.state==="suspended") c.resume();
+      const t0=c.currentTime, g=c.createGain();
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(vol,t0+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+(dur||5));
+      g.connect(this.bellGain);
+      [1,2.02,2.76,4.07,5.43].forEach((m,i)=>{
+        const o=c.createOscillator(), og=c.createGain();
+        o.frequency.value=base*m; o.type=i>2?"triangle":"sine"; og.gain.value=1/(1+i*1.6);
+        o.connect(og); og.connect(g); o.start(); o.stop(t0+(dur||5));
+      });
+    }catch(e){}
+  }
+};
+
+/* ---------- Toast ---------- */
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2200);
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- 计时 ---------- */
+let ticker=null;
+function startTicker(){ if(!ticker) ticker=setInterval(tick,500); }
+function remainSec(){
+  if(!S.timer) return 0;
+  if(!S.timer.running) return S.timer.remain;
+  return Math.max(0,(S.timer.endAt-Date.now())/1000);
+}
+function tick(){
+  if(S.timer && S.timer.running){
+    const r=remainSec();
+    if(r<=0){ finishTimer(); return; }
+    paintDisc(r);
+  }
+  renderPip();
+}
+function paintDisc(r){
+  const t=S.timer;
+  const total = t ? (t.total||1) : 1;
+  const pct = t ? Math.max(0,Math.min(1,r/total)) : 0;
+  const used = t ? CIRC * (1-pct) : 0;
+  const rl=document.getElementById("rleft"), ru=document.getElementById("rused");
+  if(rl){ rl.style.strokeDasharray=t?(CIRC-used).toFixed(1)+" "+CIRC:"0 "+CIRC; rl.style.strokeDashoffset=(-used).toFixed(1); }
+  if(ru){ ru.style.strokeDasharray=used.toFixed(1)+" "+CIRC; ru.style.strokeDashoffset="0"; }
+  const c=cnClock(r);
+  const e1=document.getElementById("clock1"), e2=document.getElementById("clock2");
+  if(e1) e1.innerHTML = c.m + '<small>分</small>';
+  if(e2) e2.textContent = c.s + " 秒";
+  const lab=document.getElementById("clockLabel");
+  if(lab) lab.textContent = t && t.running ? (pct>0.55?"入定":pct>0.22?"守中":"将尽") : "待 启";
+}
+function finishTimer(){
+  const t=S.timer; if(!t) return;
+  const task=S.tasks.find(x=>x.id===t.taskId);
+  if(task){
+    task.status="failed";
+    task.failKey = task.type==="daily" ? todayKey() : (task.type==="weekly" ? weekKey() : "once");
+  }
+  S.logs.push({ts:Date.now(), text:"时限已尽 · "+((task&&task.name)||"此课"), delta:0, kind:"fail", day:todayKey()});
+  S.totalMinutes += Math.round(t.total/60);
+  S.timer=null; S.activeTaskId=null; save();
+  Music.bell(104,0.3,9);
+  toast("时限已尽 · 此课未成");
+  renderAll();
+}
+
+/* ---------- 顶部 ---------- */
+function renderHeader(){
+  document.getElementById("hdrName").textContent = S.name || "小修士";
+  document.getElementById("hdrPoints").textContent = S.points;
+  document.getElementById("btnMusic").classList.toggle("on", Music.playing());
+}
+
+/* ---------- 修行台 ---------- */
+function renderTai(){
+  const box=document.getElementById("todayTasks");
+  const list=S.tasks.filter(t=>effStatus(t)!=="done").slice(0,8);
+  document.getElementById("todayCount").textContent = list.length ? "余 "+cnNum(list.length)+" 课" : "功课已毕";
+  box.innerHTML = list.length ? list.map(t=>{
+    const st=effStatus(t);
+    const meta = ((t.mode||"timed")==="normal" ? "不计时" : cnNum(t.minutes)+"分") + " · 赏 "+cnNum(t.reward)+" 分";
+    return `<div class="taskrow">
+      <div style="flex:1;min-width:0">
+        <div class="nm">${esc(t.name)}</div>
+        <div class="mt">${meta}</div>
+      </div>
+      ${st==="open" ? `<button class="btn sm jade" data-take="${t.id}">接 单</button>`
+        : `<span class="chip st-${st}">${ST_TXT[st]}</span>`}
+    </div>`;
+  }).join("") : `<div class="empty">今日无待修之课</div>`;
+  box.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>takeTask(b.dataset.take));
+
+  const t=S.timer;
+  const cur = t ? S.tasks.find(x=>x.id===t.taskId)
+                : (S.activeTaskId ? S.tasks.find(x=>x.id===S.activeTaskId) : null);
+  const discBox=document.getElementById("discBox"), normalBox=document.getElementById("normalBox");
+  const ctl=document.getElementById("stageCtl");
+
+  document.getElementById("stageName").textContent = cur ? cur.name : "尚未接单";
+  document.getElementById("stageSub").textContent = cur
+    ? (TYPE_TXT[cur.type] + " · " + MODE_TXT[cur.mode||"timed"] + "任务 · 赏 " + cnNum(cur.reward) + " 积分")
+    : "静 心 · 专 注 · 精 进";
+
+  if(!cur){
+    discBox.style.display="grid"; normalBox.style.display="none";
+    document.getElementById("clock1").innerHTML = '〇<small>分</small>';
+    document.getElementById("clock2").textContent="〇〇 秒";
+    document.getElementById("clockLabel").textContent="待 启";
+    paintDisc(0);
+    ctl.innerHTML = `<button class="btn gold" id="goBang">前往任务榜接单</button>`;
+    document.getElementById("goBang").onclick=()=>go("bang");
+    return finishTaiSide();
+  }
+
+  if((cur.mode||"timed")==="normal"){
+    discBox.style.display="none"; normalBox.style.display="flex";
+    ctl.innerHTML = `<button class="btn jade" id="btnNormalDone">完 成 修 行</button>
+      <button class="btn ghost" id="btnGiveUp">放 弃 本 次</button>`;
+    document.getElementById("btnNormalDone").onclick=()=>{
+      if(!confirm("确定已完成「"+cur.name+"」？将交家长核验。")) return;
+      cur.status="submitted"; S.activeTaskId=null; save();
+      Music.bell(174,.28,6); renderAll(); toast("已交家长核验");
+    };
+    document.getElementById("btnGiveUp").onclick=()=>{
+      if(!confirm("放弃本次修行？")) return;
+      cur.status="open"; S.activeTaskId=null; save(); renderAll();
+    };
+  }else{
+    discBox.style.display="grid"; normalBox.style.display="none";
+    paintDisc(remainSec());
+    const doneNow = ()=>{
+      if(!confirm("已完成「"+cur.name+"」？交家长核验后将获得奖励。")) return;
+      submitTask(cur, S.timer.total - remainSec());
+    };
+    if(t && t.running){
+      ctl.innerHTML = `<button class="btn jade" id="btnDone2">完 成 功 课</button>
+        <button class="btn" id="btnPause">暂 停</button>
+        <button class="btn ghost" id="btnGiveUp">放 弃</button>`;
+      document.getElementById("btnDone2").onclick=doneNow;
+      document.getElementById("btnPause").onclick=()=>{
+        S.timer.remain=remainSec(); S.timer.running=false; save(); renderTai();
+      };
+      document.getElementById("btnGiveUp").onclick=()=>{
+        if(!confirm("放弃本次修行的计时？该课会退回待接。")) return;
+        cur.status="open"; S.timer=null; S.activeTaskId=null; save(); renderAll();
+      };
+    }else{
+      ctl.innerHTML = `<button class="btn gold" id="btnResume">继 续 修 行</button>
+        <button class="btn jade" id="btnDone">完 成 功 课</button>
+        <button class="btn ghost" id="btnGiveUp">放 弃</button>`;
+      document.getElementById("btnResume").onclick=()=>{
+        S.timer.running=true; S.timer.endAt=Date.now()+S.timer.remain*1000; save(); renderTai();
+      };
+      document.getElementById("btnDone").onclick=doneNow;
+      document.getElementById("btnGiveUp").onclick=()=>{
+        if(!confirm("放弃本次修行的计时？该课会退回待接。")) return;
+        cur.status="open"; S.timer=null; S.activeTaskId=null; save(); renderAll();
+      };
+    }
+  }
+  finishTaiSide();
+}
+function finishTaiSide(){
+  const today=todayKey();
+  const todayDone=S.logs.filter(l=>l.kind==="reward" && l.day===today).length;
+  document.getElementById("stPoints").textContent=S.points;
+  document.getElementById("stToday").innerHTML = cnNum(todayDone)+"<small>次</small>";
+  document.getElementById("stTotal").innerHTML = cnNum(S.totalMinutes)+"<small>分钟</small>";
+  const days=[...new Set(S.logs.filter(l=>l.kind==="reward").map(l=>l.day))].sort().reverse();
+  let streak=0;
+  if(days.length){
+    const d=new Date();
+    for(let i=0;i<400;i++){
+      const k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+      if(days.includes(k)) streak++;
+      else if(i>0) break;
+      d.setDate(d.getDate()-1);
+    }
+  }
+  document.getElementById("stStreak").innerHTML = cnNum(streak)+"<small>天</small>";
+
+  const tracks=[
+    {id:"cloud",n:"云上冥想",d:"空灵 · 舒展"},
+    {id:"dawn", n:"晨间冥想",d:"清新 · 静心"},
+    {id:"bowl", n:"颂钵森林",d:"颂钵 · 安神"}
+  ];
+  document.getElementById("musicList").innerHTML = tracks.map(tr=>`
+    <div class="track ${Music.track===tr.id?"on":""}" data-track="${tr.id}">
+      <span class="dot"></span><span class="tn">${tr.n}</span><span class="td">${tr.d}</span>
+    </div>`).join("");
+  document.getElementById("musicList").querySelectorAll("[data-track]").forEach(el=>{
+    el.onclick=()=>{
+      const id=el.dataset.track;
+      if(Music.track===id) Music.stop(); else { Music.start(id); S.music=id; save(); }
+      renderHeader(); renderTai();
+    };
+  });
+  document.getElementById("musicState").textContent = Music.playing() ? "奏" : "静";
+}
+
+/* ---------- 任务榜 ---------- */
+let bangFilter="all";
+function renderBang(){
+  document.querySelectorAll("#bangTabs .tab").forEach(t=>t.classList.toggle("on",t.dataset.t===bangFilter));
+  const list=S.tasks.filter(t=>bangFilter==="all"||t.type===bangFilter)
+    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const sig={daily:"日",weekly:"周",temp:"临"};
+  document.getElementById("bangList").innerHTML = list.length ? list.map(t=>{
+    const st=effStatus(t), mode=t.mode||"timed";
+    let act="";
+    if(st==="open") act=`<button class="btn sm jade" data-take="${t.id}">接单</button>`;
+    else if(st==="taken") act=`<button class="btn sm" data-go="tai">修行中</button>`;
+    else if(st==="submitted") act=`<span class="chip st-submitted">待核验</span>`;
+    else act=`<span class="chip st-done">已完成</span>`;
+    return `<div class="brow">
+      <div class="sig">${sig[t.type]||"课"}</div>
+      <div><div class="bn">${esc(t.name)}</div>
+        <div class="bmeta"><span class="chip ${t.type}">${TYPE_TXT[t.type]}</span>
+        <span class="chip ${mode}">${MODE_TXT[mode]}</span></div></div>
+      <div class="cell">${cnNum(t.reward)} <small>积分</small></div>
+      <div class="cell"><span class="chip st-${st}">${ST_TXT[st]}</span></div>
+      <div class="rule">${mode==="normal" ? "不计时" : cnNum(t.minutes)+" 分钟"}</div>
+      <div style="text-align:right">${act}</div>
+    </div>`;
+  }).join("") : `<div class="empty">榜上无课 · 请家长于家长中心布施任务</div>`;
+  document.getElementById("bangList").querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>takeTask(b.dataset.take));
+  document.getElementById("bangList").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+  const logs=S.logs.slice().reverse().slice(0,40);
+  document.getElementById("logList").innerHTML = logs.length ? logs.map(l=>`
+    <div class="log">
+      <div class="lt">${esc(l.text)}<small>${fmtClock(l.ts)}</small></div>
+      <div class="lv ${l.delta>0?"plus":(l.delta<0?"minus":"")}">${l.delta>0?"+"+l.delta:(l.delta<0?l.delta:"—")}</div>
+    </div>`).join("") : `<div class="empty">尚无积分往来</div>`;
+}
+
+/* ---------- 商城 ---------- */
+function renderShop(){
+  const g=document.getElementById("goods");
+  g.innerHTML = S.shop.length ? S.shop.map(it=>{
+    const out=it.stock<=0, hasImg=!!it.img;
+    return `<div class="good ${out?"out":""}" data-buy="${it.id}">
+      <div class="img ${hasImg?"":"placeholder"}"><img src="${hasImg?it.img:IMG.medal}" alt="" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <div class="gn">${esc(it.name)}</div>
+        <div class="gk">存 ${cnNum(it.stock)}</div>
+        <div class="foot">
+          <div class="price"><img src="${IMG.coin}" alt="" loading="lazy" decoding="async">${it.price}</div>
+          <button class="btn sm ${S.points>=it.price&&!out?"gold":""}" ${out?"disabled":""} data-buy="${it.id}">兑 换</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("") : `<div class="empty">商城空空 · 请家长上架奖励</div>`;
+  g.querySelectorAll("[data-buy]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); redeem(el.dataset.buy); });
+
+  const od=document.getElementById("orderList");
+  od.innerHTML = S.orders.length ? S.orders.slice().reverse().map(o=>`
+    <div class="taskrow">
+      <div style="flex:1;min-width:0">
+        <div class="nm">${esc(o.name)}</div>
+        <div class="mt">${fmtClock(o.ts)} · ${o.price} 积分</div>
+      </div>
+      <span class="chip ${o.status==="pending"?"st-submitted":"st-done"}">${o.status==="pending"?"待家长交付":"已交付"}</span>
+    </div>`).join("") : `<div class="empty">暂无待交付凭证，兑换后会出现在这里</div>`;
+}
+
+/* ---------- 家长中心 ---------- */
+let parentUnlocked=false, openAcc="task", pendingImg=null;
+function renderParent(){
+  const w=document.getElementById("parentWrap");
+  if(!parentUnlocked){
+    w.innerHTML=`<div class="panel lockcard">
+      <img src="${IMG.sage}" alt="" loading="lazy" decoding="async">
+      <h2>家 长 入 口</h2>
+      <p>请输入家长口令 · 管理任务与商城</p>
+      <input class="pwinput" id="pw" type="password" maxlength="6" inputmode="numeric" placeholder="· · · ·" />
+      <button class="btn gold" id="pwGo" style="width:100%;margin-top:16px;padding:11px;">进 入</button>
+    </div>`;
+    const inp=document.getElementById("pw");
+    inp.onkeydown=e=>{ if(e.key==="Enter") tryUnlock(); };
+    document.getElementById("pwGo").onclick=tryUnlock;
+    setTimeout(()=>inp.focus(),60);
+    return;
+  }
+  const submitted=S.tasks.filter(t=>effStatus(t)==="submitted");
+  const failed=S.tasks.filter(t=>effStatus(t)==="failed");
+  const pendingOrders=S.orders.filter(o=>o.status==="pending");
+  const delivered=S.orders.filter(o=>o.status==="delivered");
+
+  w.innerHTML=`
+  <div class="acc ${openAcc==="task"?"open":""}" data-acc="task">
+    <div class="acc-h"><span class="no">壹</span><h4>布 施 任 务</h4><span class="arw">▾</span></div>
+    <div class="acc-b">
+      <div class="frow">
+        <div class="field" style="flex:2"><label>任务名称</label>
+          <input class="inp" id="tName" placeholder="例：写完数学作业" /></div>
+        <div class="field"><label>周期</label>
+          <select class="inp" id="tType">
+            <option value="daily">日常（每日重置）</option>
+            <option value="weekly">周常（每周重置）</option>
+            <option value="temp">临时（一次有效）</option>
+          </select></div>
+        <div class="field"><label>形式</label>
+          <select class="inp" id="tMode">
+            <option value="timed">计时任务（倒计时）</option>
+            <option value="normal">普通任务（不计时）</option>
+          </select></div>
+        <div class="field" style="max-width:118px" id="minField"><label>时长（分）</label>
+          <input class="inp" id="tMin" type="number" min="1" max="600" value="60" /></div>
+        <div class="field" style="max-width:118px"><label>积分奖励</label>
+          <input class="inp" id="tReward" type="number" min="1" max="999" value="5" /></div>
+      </div>
+      <div class="frow" style="margin-top:12px;">
+        <button class="btn ghost" id="tSave" style="flex:1">保 存</button>
+        <button class="btn jade" id="tSaveGo" style="flex:1">保 存 并 开 始</button>
+      </div>
+      <div class="mini">计时任务带倒计时（已过为赤色，未过为青色）；普通任务不计时，完成后直接交家长核验。保存并开始会立即启动该课。</div>
+      <div class="subhead">已布施任务</div>
+      <div id="taskAdmin"></div>
+    </div>
+  </div>
+
+  <div class="acc ${openAcc==="check"?"open":""}" data-acc="check">
+    <div class="acc-h"><span class="no">贰</span><h4>核 销 管 理<span class="accnum" id="chkNum"></span></h4><span class="arw">▾</span></div>
+    <div class="acc-b">
+      <div class="subhead" style="margin-top:12px;">待确认任务</div><div id="chkTask"></div>
+      <div class="subhead">未成之课（时限已尽）</div><div id="chkFail"></div>
+      <div class="subhead">待交付凭证</div><div id="chkOrder"></div>
+      <div class="subhead">已交付记录</div><div id="chkDone"></div>
+    </div>
+  </div>
+
+  <div class="acc ${openAcc==="score"?"open":""}" data-acc="score">
+    <div class="acc-h"><span class="no">叁</span><h4>积 分 管 理</h4><span class="arw">▾</span></div>
+    <div class="acc-b">
+      <div class="frow" style="align-items:center;">
+        <div class="field" style="flex:1"><label>当前积分</label>
+          <div style="font-size:30px;color:#f5e2ab;">${S.points}</div></div>
+        <div class="field" style="flex:2"><label>设置为（直接设定）</label>
+          <input class="inp" id="setPoint" type="number" value="0" /></div>
+        <div class="field" style="max-width:140px;justify-content:flex-end;">
+          <button class="btn ghost" id="getPoint" style="width:100%">取 当 前</button></div>
+        <div class="field" style="max-width:140px;justify-content:flex-end;">
+          <button class="btn gold" id="setPointBtn" style="width:100%">设 置 积 分</button></div>
+      </div>
+      <button class="btn danger" id="clearLog" style="width:100%;margin-top:12px;">清 空 积 分 明 细</button>
+      <div class="mini">设定值会记入明细，变动额自动结算为获得或使用；清空明细不影响当前积分。</div>
+    </div>
+  </div>
+
+  <div class="acc ${openAcc==="goods"?"open":""}" data-acc="goods">
+    <div class="acc-h"><span class="no">肆</span><h4>商 品 上 架</h4><span class="arw">▾</span></div>
+    <div class="acc-b">
+      <div class="frow" style="align-items:flex-start;">
+        <div class="field" style="flex:none;min-width:0">
+          <label>商品照片</label>
+          <label class="uploader">
+            <input type="file" id="gFile" accept="image/*" hidden>
+            <img id="gPrev" src="${IMG.medal}" alt="" loading="lazy" decoding="async">
+            <span class="up">点击上传</span>
+          </label>
+        </div>
+        <div class="field" style="flex:2"><label>商品名称</label>
+          <input class="inp" id="gName" placeholder="例：看一集动画" /></div>
+        <div class="field" style="max-width:130px"><label>所需积分</label>
+          <input class="inp" id="gPrice" type="number" value="30" min="1" /></div>
+        <div class="field" style="max-width:130px"><label>库存数量</label>
+          <input class="inp" id="gStock" type="number" value="5" min="1" /></div>
+      </div>
+      <button class="btn gold" id="gAdd" style="width:100%;margin-top:12px;">上 架 商 品</button>
+      <div class="mini">图片会在本机压缩后保存，换设备需重新上传。</div>
+      <div class="subhead">在售商品</div>
+      <div id="goodsAdmin"></div>
+    </div>
+  </div>
+
+  <div class="acc ${openAcc==="set"?"open":""}" data-acc="set">
+    <div class="acc-h"><span class="no">伍</span><h4>设 置</h4><span class="arw">▾</span></div>
+    <div class="acc-b">
+      <div class="frow">
+        <div class="field"><label>修士名号</label><input class="inp" id="sName" value="${esc(S.name)}" maxlength="8" /></div>
+        <div class="field"><label>修改口令（留空则不修改）</label><input class="inp" id="sPwd" type="password" maxlength="6" placeholder="留空则不修改" /></div>
+      </div>
+      <div class="subhead">默认冥想曲</div><div id="sTracks"></div>
+      <button class="btn gold" id="sSave" style="width:100%;margin-top:12px;">保 存 设 置</button>
+      <button class="btn danger" id="sReset" style="width:100%;margin-top:9px;">重 置 全 部 数 据</button>
+    </div>
+  </div>`;
+
+  w.querySelectorAll("[data-acc] .acc-h").forEach(h=>{
+    h.onclick=()=>{
+      const acc=h.parentElement;
+      const wasOpen=acc.classList.contains("open");
+      w.querySelectorAll("[data-acc]").forEach(a=>a.classList.remove("open"));
+      if(!wasOpen){ acc.classList.add("open"); openAcc=acc.dataset.acc; } else openAcc="";
+    };
+  });
+
+  // 形式切换：普通任务不需时长
+  const modeSel=document.getElementById("tMode");
+  const minField=document.getElementById("minField");
+  modeSel.onchange=()=>{ minField.style.opacity = modeSel.value==="normal" ? ".35" : "1"; };
+
+  const addTask=(startNow)=>{
+    const name=document.getElementById("tName").value.trim();
+    const type=document.getElementById("tType").value;
+    const mode=document.getElementById("tMode").value;
+    const min=parseInt(document.getElementById("tMin").value,10)||0;
+    const rw=parseInt(document.getElementById("tReward").value,10)||0;
+    if(!name) return toast("请填写任务名称");
+    if(rw<=0) return toast("奖励需大于零");
+    if(mode==="timed" && min<=0) return toast("计时任务需填写时长");
+    const task={id:"t"+Date.now(),name,type,mode,minutes:mode==="normal"?0:min,
+      reward:rw,status:"open",createdAt:Date.now()};
+    S.tasks.push(task); save(); toast("任务已布施");
+    if(startNow){ takeTask(task.id); } else { renderAll(); }
+  };
+  document.getElementById("tSave").onclick=()=>addTask(false);
+  document.getElementById("tSaveGo").onclick=()=>addTask(true);
+
+  document.getElementById("taskAdmin").innerHTML = S.tasks.length ? S.tasks.slice().reverse().map(t=>`
+    <div class="delrow">
+      <div style="flex:1;min-width:0">
+        <span class="dt">${esc(t.name)}</span>
+        <span class="chip ${t.type}" style="margin-left:8px">${TYPE_TXT[t.type]}</span>
+        <span class="chip ${t.mode||"timed"}" style="margin-left:4px">${MODE_TXT[t.mode||"timed"]}</span>
+      </div>
+      <span style="font-size:13px;color:rgba(203,185,142,.55)">${(t.mode||"timed")==="normal"?"不计时":cnNum(t.minutes)+"分"} / ${cnNum(t.reward)}分</span>
+      <span class="chip st-${effStatus(t)}">${ST_TXT[effStatus(t)]}</span>
+      <button class="btn sm danger" data-deltask="${t.id}">下架</button>
+    </div>`).join("") : `<div class="empty">尚未布施任务</div>`;
+  w.querySelectorAll("[data-deltask]").forEach(b=>b.onclick=()=>{
+    if(!confirm("下架该任务？")) return;
+    S.tasks=S.tasks.filter(t=>t.id!==b.dataset.deltask);
+    if(S.timer && S.timer.taskId===b.dataset.deltask) S.timer=null;
+    if(S.activeTaskId===b.dataset.deltask) S.activeTaskId=null;
+    save(); renderAll();
+  });
+
+  document.getElementById("chkTask").innerHTML = submitted.length ? submitted.map(t=>`
+    <div class="delrow">
+      <div style="flex:1"><span class="dt">${esc(t.name)}</span>
+        <div style="font-size:12px;color:rgba(203,185,142,.5);margin-top:2px">
+          ${(t.mode||"timed")==="normal"?"普通任务":"计时 "+cnNum(t.minutes)+" 分钟"} · 赏 ${cnNum(t.reward)} 分</div></div>
+      <button class="btn sm jade" data-ok="${t.id}">通过</button>
+      <button class="btn sm ghost" data-no="${t.id}">驳回</button>
+    </div>`).join("") : `<div class="empty">暂无待确认任务</div>`;
+  const chkNumEl=document.getElementById("chkNum");
+  if(chkNumEl){ const n=submitted.length+failed.length+pendingOrders.length;
+    chkNumEl.textContent = n? "· 待办 "+cnNum(n) : ""; }
+  w.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>approve(b.dataset.ok));
+  w.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{
+    const t=S.tasks.find(x=>x.id===b.dataset.no);
+    if(t){ t.status="open"; save(); renderAll(); toast("已驳回 · 退回待接"); }
+  });
+
+  document.getElementById("chkFail").innerHTML = failed.length ? failed.map(t=>`
+    <div class="delrow">
+      <div style="flex:1"><span class="dt">${esc(t.name)}</span>
+        <div style="font-size:12px;color:rgba(224,143,124,.72);margin-top:2px">
+          ${(t.mode||"timed")==="normal"?"普通任务":"计时 "+cnNum(t.minutes)+" 分钟"} · 时限已尽 未得分</div></div>
+      <button class="btn sm ghost" data-reopen="${t.id}">重 开</button>
+    </div>`).join("") : `<div class="empty">无未成之课</div>`;
+  w.querySelectorAll("[data-reopen]").forEach(b=>b.onclick=()=>{
+    const t=S.tasks.find(x=>x.id===b.dataset.reopen);
+    if(t){ t.status="open"; t.failKey=null; save(); renderAll(); toast("已重开该课"); }
+  });
+
+  document.getElementById("chkOrder").innerHTML = pendingOrders.length ? pendingOrders.map(o=>`
+    <div class="delrow">
+      <div style="flex:1"><span class="dt">${esc(o.name)}</span>
+        <div style="font-size:12px;color:rgba(203,185,142,.5);margin-top:2px">${fmtClock(o.ts)} · ${o.price} 积分</div></div>
+      <button class="btn sm gold" data-deliver="${o.id}">确认交付</button>
+    </div>`).join("") : `<div class="empty">暂无待交付凭证</div>`;
+  w.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>{
+    const o=S.orders.find(x=>x.id===b.dataset.deliver);
+    if(o){ o.status="delivered"; save(); renderAll(); toast("已确认交付"); }
+  });
+
+  document.getElementById("chkDone").innerHTML = delivered.length ? delivered.slice(-8).reverse().map(o=>`
+    <div class="delrow"><div style="flex:1"><span style="font-size:15px;color:rgba(233,221,192,.75)">${esc(o.name)}</span></div>
+    <span style="font-size:12px;color:rgba(203,185,142,.45)">${fmtClock(o.ts)}</span></div>`).join("")
+    : `<div class="empty">暂无交付记录</div>`;
+
+  // 积分
+  document.getElementById("getPoint").onclick=()=>{ document.getElementById("setPoint").value=S.points; };
+  document.getElementById("setPointBtn").onclick=()=>{
+    const v=parseInt(document.getElementById("setPoint").value,10);
+    if(isNaN(v)) return toast("请输入数字");
+    if(v===S.points) return toast("积分未变化");
+    S.logs.push({ts:Date.now(),text:"家长调整积分 "+S.points+" → "+v,delta:v-S.points,kind:"adjust",day:todayKey()});
+    S.points=v; save(); renderAll(); toast("积分已设为 "+v);
+  };
+  document.getElementById("clearLog").onclick=()=>{
+    if(!confirm("清空积分明细？不影响当前积分。")) return;
+    S.logs=[]; save(); renderAll(); toast("明细已清空");
+  };
+
+  // 商品：图片上传
+  const prev=document.getElementById("gPrev");
+  if(pendingImg) prev.src=pendingImg;
+  document.getElementById("gFile").onchange=(e)=>{
+    const f=e.target.files && e.target.files[0];
+    if(!f) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const max=520;
+        const scale=Math.min(1, max/Math.max(im.width,im.height));
+        const cv=document.createElement("canvas");
+        cv.width=Math.round(im.width*scale); cv.height=Math.round(im.height*scale);
+        cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+        pendingImg=cv.toDataURL("image/webp",0.82);
+        prev.src=pendingImg;
+      };
+      im.src=reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  document.getElementById("gAdd").onclick=()=>{
+    const name=document.getElementById("gName").value.trim();
+    const price=parseInt(document.getElementById("gPrice").value,10)||0;
+    const stock=parseInt(document.getElementById("gStock").value,10)||0;
+    if(!name) return toast("请填写商品名称");
+    if(price<=0||stock<=0) return toast("积分与库存需大于零");
+    S.shop.push({id:"g"+Date.now(),name,price,stock,img:pendingImg||null});
+    pendingImg=null; save(); renderAll(); toast("商品已上架");
+  };
+  document.getElementById("goodsAdmin").innerHTML = S.shop.length ? S.shop.map(it=>`
+    <div class="delrow">
+      <div style="width:38px;height:38px;border-radius:7px;overflow:hidden;border:1px solid rgba(217,181,116,.25);flex:none">
+        <img src="${it.img||IMG.medal}" style="width:100%;height:100%;object-fit:cover" alt="" loading="lazy" decoding="async">
+      </div>
+      <div style="flex:1"><span class="dt">${esc(it.name)}</span></div>
+      <span style="font-size:13px;color:rgba(203,185,142,.55)">存 ${cnNum(it.stock)} · ${it.price} 积分</span>
+      <button class="btn sm danger" data-delgood="${it.id}">下架</button>
+    </div>`).join("") : `<div class="empty">暂无在售商品</div>`;
+  w.querySelectorAll("[data-delgood]").forEach(b=>b.onclick=()=>{
+    S.shop=S.shop.filter(x=>x.id!==b.dataset.delgood); save(); renderAll();
+  });
+
+  // 设置
+  const tracks=[
+    {id:"cloud",n:"云上冥想",d:"空灵 · 舒展"},
+    {id:"dawn", n:"晨间冥想",d:"清新 · 静心"},
+    {id:"bowl", n:"颂钵森林",d:"颂钵 · 安神"}
+  ];
+  document.getElementById("sTracks").innerHTML = tracks.map(tr=>`
+    <div class="track ${S.music===tr.id?"on":""}" data-mtrack="${tr.id}">
+      <span class="dot"></span><span class="tn">${tr.n}</span><span class="td">${tr.d}</span>
+    </div>`).join("");
+  w.querySelectorAll("[data-mtrack]").forEach(el=>el.onclick=()=>{
+    S.music=el.dataset.mtrack; save();
+    w.querySelectorAll("[data-mtrack]").forEach(x=>x.classList.remove("on"));
+    el.classList.add("on");
+  });
+  document.getElementById("sSave").onclick=()=>{
+    const nm=document.getElementById("sName").value.trim();
+    const pw=document.getElementById("sPwd").value.trim();
+    if(nm) S.name=nm;
+    if(pw){ if(!/^\d{4,6}$/.test(pw)) return toast("口令需为四至六位数字"); S.pwd=pw; }
+    save(); renderAll(); toast("设置已保存");
+  };
+  document.getElementById("sReset").onclick=()=>{
+    if(!confirm("确定重置全部数据？此操作不可撤销。")) return;
+    localStorage.removeItem(KEY); S=defState(); parentUnlocked=false; save();
+    document.getElementById("setup").classList.add("show"); renderAll();
+  };
+}
+
+function tryUnlock(){
+  const v=document.getElementById("pw").value.trim();
+  if(v===S.pwd){ parentUnlocked=true; renderParent(); toast("家长已入内"); }
+  else toast("口令不正确");
+}
+
+/* ---------- 接单 / 核销 / 兑换 ---------- */
+function takeTask(id){
+  if(S.timer || S.activeTaskId) return toast("尚有任务在修行中，请先完成或放弃");
+  const t=S.tasks.find(x=>x.id===id); if(!t) return;
+  t.status="taken";
+  if((t.mode||"timed")==="normal"){
+    S.activeTaskId=id; S.timer=null; save(); go("tai"); toast("已接单 · "+t.name);
+    return;
+  }
+  if(!(t.minutes>0)){ t.status="open"; return toast("该计时任务未设时长"); }
+  S.activeTaskId=id;
+  S.timer={taskId:id,total:t.minutes*60,remain:t.minutes*60,
+    endAt:Date.now()+t.minutes*60*1000,running:true};
+  save(); go("tai"); startTicker();
+  toast("已接单 · "+t.name+" · 开始入定");
+}
+function submitTask(task, usedSec){
+  task.status="submitted";
+  if(usedSec>0) S.totalMinutes += Math.round(usedSec/60);
+  S.timer=null; S.activeTaskId=null; save();
+  Music.bell(174,0.3,6);
+  renderAll(); toast("已交家长核验");
+}
+
+function approve(id){
+  const t=S.tasks.find(x=>x.id===id); if(!t) return;
+  t.status="done";
+  t.doneKey = t.type==="weekly" ? weekKey() : todayKey();
+  S.points += t.reward;
+  S.logs.push({ts:Date.now(),text:"核销通过 · "+t.name,delta:t.reward,kind:"reward",day:todayKey()});
+  save(); renderAll(); toast("核销通过 · +"+t.reward+" 积分");
+}
+function redeem(id){
+  const it=S.shop.find(x=>x.id===id); if(!it) return;
+  if(it.stock<=0) return toast("已售罄");
+  if(S.points<it.price) return toast("积分不足 · 还需 "+(it.price-S.points));
+  if(!confirm("以 "+it.price+" 积分兑换「"+it.name+"」？")) return;
+  S.points-=it.price; it.stock-=1;
+  S.orders.push({id:"o"+Date.now(),name:it.name,price:it.price,ts:Date.now(),status:"pending"});
+  S.logs.push({ts:Date.now(),text:"兑换 · "+it.name,delta:-it.price,kind:"spend",day:todayKey()});
+  save(); renderAll(); Music.bell(392,.18,3); toast("兑换成功 · 待家长交付");
+}
+
+/* ---------- 置顶悬浮小窗 ---------- */
+let pipWin=null, pipInt=null;
+async function togglePip(){
+  if(pipWin){ try{pipWin.close();}catch(e){} pipWin=null; return; }
+  if(!("documentPictureInPicture" in window)){
+    toast("此浏览器不支持置顶小窗，请用 Chrome 或 Edge 116 以上"); return;
+  }
+  try{ pipWin = await documentPictureInPicture.requestWindow({width:384,height:200}); }
+  catch(e){ toast("置顶小窗打开失败"); pipWin=null; return; }
+  const doc=pipWin.document;
+  const fstyle=document.getElementById("brushFont");
+  if(fstyle) doc.head.appendChild(fstyle.cloneNode(true));
+  doc.body.style.margin="0";
+  doc.body.innerHTML=`
+    <style>
+      body{margin:0;background:radial-gradient(circle at 50% 40%,#12271e,#040b08 80%);
+        font-family:"MSZ",serif;color:#efe3c6;overflow:hidden;
+        display:flex;align-items:center;gap:12px;padding:10px 14px;box-sizing:border-box;height:100vh;}
+      .ring{position:relative;width:128px;height:128px;flex:none;display:grid;place-items:center;}
+      .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
+      .ring img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 4px 12px #000);}
+      .info{flex:1;min-width:0;}
+      .nm{font-size:13px;color:#dcc99c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;}
+      .tm{font-size:27px;line-height:1.2;color:#fbf0d6;letter-spacing:.02em;}
+      .tm small{font-size:15px;color:rgba(217,181,116,.85);}
+      .pt{font-size:11px;color:rgba(203,185,142,.6);letter-spacing:.1em;}
+    </style>
+    <div class="ring">
+      <svg viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="113" fill="none" stroke="rgba(217,181,116,.14)" stroke-width="2"></circle>
+        <circle id="pl" cx="120" cy="120" r="113" fill="none" stroke="#5fbf8a" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="710 710" stroke-dashoffset="0"></circle>
+        <circle id="pu" cx="120" cy="120" r="113" fill="none" stroke="#c0483a" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="0 710" stroke-dashoffset="0"></circle>
+      </svg>
+      <img src="${IMG.jade}" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="info">
+      <div class="nm" id="pnm">学习即修行</div>
+      <div class="tm" id="ptm">〇分<small>〇〇 秒</small></div>
+      <div class="pt" id="ppt">静心 · 专注 · 精进</div>
+    </div>`;
+  pipWin.addEventListener("pagehide",()=>{
+    pipWin=null; document.getElementById("btnPip").classList.remove("on");
+    if(pipInt){ clearInterval(pipInt); pipInt=null; }
+  });
+  document.getElementById("btnPip").classList.add("on");
+  renderPip();
+  pipInt=setInterval(renderPip,400);
+}
+function renderPip(){
+  if(!pipWin || !pipWin.document) return;
+  const d=pipWin.document;
+  const pl=d.getElementById("pl"), pu=d.getElementById("pu"),
+        tm=d.getElementById("ptm"), nm=d.getElementById("pnm"), pt=d.getElementById("ppt");
+  if(!pl) return;
+  const t=S.timer;
+  const cur = t ? S.tasks.find(x=>x.id===t.taskId)
+                : (S.activeTaskId ? S.tasks.find(x=>x.id===S.activeTaskId) : null);
+  const r = t ? remainSec() : 0;
+  const pct = (t && t.total) ? Math.max(0,Math.min(1,r/t.total)) : 0;
+  const used = CIRC*(1-pct);
+  pl.setAttribute("stroke-dasharray",(CIRC-used).toFixed(1)+" "+CIRC);
+  pl.setAttribute("stroke-dashoffset",(-used).toFixed(1));
+  pu.setAttribute("stroke-dasharray",used.toFixed(1)+" "+CIRC);
+  pu.setAttribute("stroke-dashoffset","0");
+  if(t){
+    const c=cnClock(r);
+    tm.innerHTML = c.m+'分<small>'+c.s+' 秒</small>';
+    pt.textContent = "赏 "+cnNum(cur?cur.reward:0)+" 分 · "+(t.running?"入定中":"暂歇");
+  }else{
+    tm.innerHTML = "〇分<small>〇〇 秒</small>";
+    pt.textContent = cur ? "普通任务 · 完成后提交" : "静心 · 专注 · 精进";
+  }
+  nm.textContent = cur ? cur.name : (S.name+" · 待接单");
+}
+
+/* ---------- 路由与渲染 ---------- */
+let currentView="tai";
+function go(v){
+  if(v!=="parent") parentUnlocked=false;   // 离开家长界面即上锁，下次进入须重输口令
+  currentView=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  const target=document.getElementById("view-"+v);
+  if(target) target.classList.add("active");
+  document.querySelectorAll(".navitem").forEach(el=>el.classList.toggle("active",el.dataset.view===v));
+  renderAll();
+}
+let lastView=null;
+function renderAll(){
+  // 界面内容未变化时直接复用上一次渲染好的 DOM，切换标签零重建
+  if(currentView===lastView && viewVer[currentView]===renderVer){ renderHeader(); return; }
+  lastView=currentView; viewVer[currentView]=renderVer;
+  renderHeader();
+  if(currentView==="tai") renderTai();
+  else if(currentView==="bang") renderBang();
+  else if(currentView==="shop") renderShop();
+  else if(currentView==="parent") renderParent();
+  save(true);
+}
+
+/* ---------- 初始化 ---------- */
+function seedShop(){
+  return [
+    {id:"g1",name:"和豆姐玩",price:300,stock:1,img:null},
+    {id:"g2",name:"dba游戏机",price:500,stock:1,img:null},
+    {id:"g3",name:"辣条一包",price:30,stock:5,img:null},
+    {id:"g4",name:"看一集凡人修仙传",price:50,stock:5,img:null}
+  ];
+}
+function seedTasks(){
+  const now=Date.now();
+  return [
+    {id:"t1",name:"完成晨练",type:"daily",mode:"timed",minutes:20,reward:2,status:"open",createdAt:now-4000},
+    {id:"t2",name:"写完家庭作业",type:"daily",mode:"timed",minutes:60,reward:5,status:"open",createdAt:now-3000},
+    {id:"t3",name:"朗读英语二十分钟",type:"daily",mode:"timed",minutes:20,reward:3,status:"open",createdAt:now-2000},
+    {id:"t4",name:"整理书桌",type:"daily",mode:"normal",minutes:0,reward:2,status:"open",createdAt:now-1500},
+    {id:"t5",name:"周末大扫除",type:"weekly",mode:"normal",minutes:0,reward:20,status:"open",createdAt:now-1000}
+  ];
+}
+function boot(){
+  if(!S.shop.length) S.shop=seedShop();
+  document.querySelectorAll(".navitem").forEach(el=>{ el.onclick=()=>go(el.dataset.view); });
+  document.getElementById("btnMusic").onclick=()=>{
+    if(Music.playing()) Music.stop(); else Music.start(S.music||"cloud");
+    renderHeader(); if(currentView==="tai") renderTai();
+  };
+  document.getElementById("btnPip").onclick=togglePip;
+
+  if(!S.ready){
+    document.getElementById("setup").classList.add("show");
+    document.getElementById("setupGo").onclick=()=>{
+      const nm=document.getElementById("setupName").value.trim()||"小修士";
+      const pw=document.getElementById("setupPwd").value.trim();
+      if(!/^\d{4,6}$/.test(pw)) return toast("家长口令需为四至六位数字");
+      S.name=nm; S.pwd=pw; S.ready=true;
+      if(!S.shop.length) S.shop=seedShop();
+      if(!S.tasks.length) S.tasks=seedTasks();
+      save();
+      document.getElementById("setup").classList.remove("show");
+      renderAll(); toast("道基已立 · 愿修行日进");
+    };
+  }
+
+  document.addEventListener("keydown",e=>{
+    if(e.code==="Space" && currentView==="tai" && S.timer && document.activeElement.tagName!=="INPUT"){
+      e.preventDefault();
+      if(S.timer.running){ S.timer.remain=remainSec(); S.timer.running=false; }
+      else { S.timer.running=true; S.timer.endAt=Date.now()+S.timer.remain*1000; }
+      save(); renderTai();
+    }
+  });
+
+  if(S.timer && S.timer.running) startTicker();
+  go("tai");
+}
+boot();
+</script>
+</body>
+</html>
