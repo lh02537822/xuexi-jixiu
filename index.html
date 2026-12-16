@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>学习即修行 · 修士积分</title>
 <style id="brushFont">
-@font-face{font-family:'MSZ';font-style:normal;font-weight:400;font-display:swap;src:url("msz_tyz.woff") format('woff');}
+/* 本程序不内置任何字体文件，避免版权风险。想换字体请在这里添加 @font-face（使用你有权使用的字体），再把 --font 改成该字体名即可 */
 </style>
 <style>
 :root{
@@ -16,12 +16,13 @@
   --line:rgba(217,181,116,.28);
   --ring-left:var(--jade); --ring-used:var(--red);
   --tex:url("paper.webp");
+  --font:"KaiTi","STKaiti","Kaiti SC","楷体","Noto Serif SC","Songti SC",serif;
   font-synthesis:none;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;}
 body{
-  font-family:"MSZ","田英章硬笔楷书简体","Noto Serif SC","Songti SC",serif;
+  font-family:var(--font);
   background:var(--ink); color:#ece5d4; overflow:hidden; letter-spacing:.06em;
   -webkit-font-smoothing:antialiased;
 }
@@ -298,7 +299,7 @@ main{position:relative;overflow:hidden;}
 .acc-h{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;user-select:none;}
 .acc-h .no{width:27px;height:27px;border-radius:50%;border:1px solid rgba(217,181,116,.45);
   display:grid;place-items:center;font-size:14px;color:#e8d5a6;flex:none;}
-.accnum{font-family:'MSZ',serif;font-size:13px;color:rgba(224,143,124,.9);margin-left:8px;letter-spacing:.05em;}
+.accnum{font-family:inherit;font-size:13px;color:rgba(224,143,124,.9);margin-left:8px;letter-spacing:.05em;}
 .acc-h h4{font-size:19px;letter-spacing:.24em;color:#eeddb4;font-weight:400;flex:1;}
 .acc-h .arw{color:rgba(217,181,116,.6);transition:.25s;font-size:13px;}
 .acc.open .arw{transform:rotate(180deg);}
@@ -370,7 +371,6 @@ input[type=number]{-moz-appearance:textfield;}
         <img class="coin" src="coin.webp" alt="" loading="lazy" decoding="async">
         <span id="hdrName">小修士</span><b id="hdrPoints">0</b><span style="font-size:12px;opacity:.55">积分</span>
       </div>
-      <button class="iconbtn" id="btnMusic" title="冥想音乐 开 / 关" style="font-size:18px;">音</button>
       <button class="iconbtn" id="btnPip" title="置顶悬浮小窗" style="font-size:18px;">顶</button>
     </div>
   </header>
@@ -434,9 +434,13 @@ input[type=number]{-moz-appearance:textfield;}
             <div class="stat"><span class="k">累计专注</span><span class="v" id="stTotal">0<small>分钟</small></span></div>
           </div>
         </div>
-        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
-          <div class="panel-h"><h3>冥想音乐</h3><span class="hint" id="musicState">静</span></div>
-          <div class="panel-b" id="musicList" style="flex:1;"></div>
+                <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-h"><h3>修行须知</h3><span class="hint">自在</span></div>
+          <div class="panel-b" style="flex:1;overflow:auto;font-size:13px;line-height:1.9;color:rgba(203,185,142,.72);">
+            <p>· 字体随心换：本程序不内置字体文件，默认使用系统楷体；想换字体只需在源码顶部的 brushFont 样式里加入自己的字体，再改 --font 变量。</p>
+            <p>· 静音修行：不含任何背景音乐，仅在完成任务时响起一缕程序合成的钟声。</p>
+            <p>· 计时之课：倒计时中可提前交卷，铃响未完成则此课作废。</p>
+          </div>
         </div>
       </div>
     </section>
@@ -484,9 +488,6 @@ input[type=number]{-moz-appearance:textfield;}
   </main>
 </div>
 
-<audio id="au-cloud" loop preload="none" src="cloud.mp3"></audio>
-<audio id="au-dawn" loop preload="none" src="dawn.mp3"></audio>
-<audio id="au-bowl" loop preload="none" src="bowl.mp3"></audio>
 <div id="toast"></div>
 
 <!-- 首次设置 -->
@@ -577,36 +578,11 @@ const ST_TXT = {open:"待接单", taken:"进行中", submitted:"待核验", done
 const TYPE_TXT = {daily:"日常", weekly:"周常", temp:"临时"};
 const MODE_TXT = {timed:"计时", normal:"普通"};
 
-/* ================= 冥想音乐（内嵌音频） ================= */
+/* ================= 钟声（程序合成，不含任何外部音频） ================= */
 const Music = {
-  track:null, bellCtx:null,
-  el(id){ return document.getElementById("au-"+id); },
-  playing(){ return !!this.track; },
-  start(id){
-    const a=this.el(id); if(!a) return;
-    if(this.track && this.track!==id) this.stop(true);
-    this.track=id;
-    try{ a.currentTime=0; }catch(e){}
-    a.volume=0.0001;
-    const pr=a.play();
-    if(pr && pr.catch) pr.catch(()=>toast("浏览器阻止播放，请再点一次「音」"));
-    this.fade(a,0.8,2000);
-  },
-  stop(silent){
-    const id=this.track; this.track=null;
-    if(!id) return;
-    const a=this.el(id); if(!a) return;
-    this.fade(a,0,silent?250:800,()=>{ try{ a.pause(); }catch(e){} });
-  },
-  fade(a,to,ms,cb){
-    const from=a.volume, t0=performance.now();
-    const step=()=>{
-      const k=Math.min(1,(performance.now()-t0)/ms);
-      a.volume=Math.max(0.0001, from+(to-from)*k);
-      if(k<1) requestAnimationFrame(step); else if(cb) cb();
-    };
-    requestAnimationFrame(step);
-  },
+  bellCtx:null,
+  playing(){ return false; },
+  stop(){},
   bell(base,vol,dur){
     try{
       if(!this.bellCtx){
@@ -630,7 +606,6 @@ const Music = {
     }catch(e){}
   }
 };
-
 /* ---------- Toast ---------- */
 let toastT=null;
 function toast(msg){
@@ -690,7 +665,6 @@ function finishTimer(){
 function renderHeader(){
   document.getElementById("hdrName").textContent = S.name || "小修士";
   document.getElementById("hdrPoints").textContent = S.points;
-  document.getElementById("btnMusic").classList.toggle("on", Music.playing());
 }
 
 /* ---------- 修行台 ---------- */
@@ -801,23 +775,6 @@ function finishTaiSide(){
   }
   document.getElementById("stStreak").innerHTML = cnNum(streak)+"<small>天</small>";
 
-  const tracks=[
-    {id:"cloud",n:"云上冥想",d:"空灵 · 舒展"},
-    {id:"dawn", n:"晨间冥想",d:"清新 · 静心"},
-    {id:"bowl", n:"颂钵森林",d:"颂钵 · 安神"}
-  ];
-  document.getElementById("musicList").innerHTML = tracks.map(tr=>`
-    <div class="track ${Music.track===tr.id?"on":""}" data-track="${tr.id}">
-      <span class="dot"></span><span class="tn">${tr.n}</span><span class="td">${tr.d}</span>
-    </div>`).join("");
-  document.getElementById("musicList").querySelectorAll("[data-track]").forEach(el=>{
-    el.onclick=()=>{
-      const id=el.dataset.track;
-      if(Music.track===id) Music.stop(); else { Music.start(id); S.music=id; save(); }
-      renderHeader(); renderTai();
-    };
-  });
-  document.getElementById("musicState").textContent = Music.playing() ? "奏" : "静";
 }
 
 /* ---------- 任务榜 ---------- */
@@ -1003,7 +960,6 @@ function renderParent(){
         <div class="field"><label>修士名号</label><input class="inp" id="sName" value="${esc(S.name)}" maxlength="8" /></div>
         <div class="field"><label>修改口令（留空则不修改）</label><input class="inp" id="sPwd" type="password" maxlength="6" placeholder="留空则不修改" /></div>
       </div>
-      <div class="subhead">默认冥想曲</div><div id="sTracks"></div>
       <button class="btn gold" id="sSave" style="width:100%;margin-top:12px;">保 存 设 置</button>
       <button class="btn danger" id="sReset" style="width:100%;margin-top:9px;">重 置 全 部 数 据</button>
     </div>
@@ -1163,20 +1119,6 @@ function renderParent(){
   });
 
   // 设置
-  const tracks=[
-    {id:"cloud",n:"云上冥想",d:"空灵 · 舒展"},
-    {id:"dawn", n:"晨间冥想",d:"清新 · 静心"},
-    {id:"bowl", n:"颂钵森林",d:"颂钵 · 安神"}
-  ];
-  document.getElementById("sTracks").innerHTML = tracks.map(tr=>`
-    <div class="track ${S.music===tr.id?"on":""}" data-mtrack="${tr.id}">
-      <span class="dot"></span><span class="tn">${tr.n}</span><span class="td">${tr.d}</span>
-    </div>`).join("");
-  w.querySelectorAll("[data-mtrack]").forEach(el=>el.onclick=()=>{
-    S.music=el.dataset.mtrack; save();
-    w.querySelectorAll("[data-mtrack]").forEach(x=>x.classList.remove("on"));
-    el.classList.add("on");
-  });
   document.getElementById("sSave").onclick=()=>{
     const nm=document.getElementById("sName").value.trim();
     const pw=document.getElementById("sPwd").value.trim();
@@ -1256,7 +1198,7 @@ async function togglePip(){
   doc.body.innerHTML=`
     <style>
       body{margin:0;background:radial-gradient(circle at 50% 40%,#12271e,#040b08 80%);
-        font-family:"MSZ",serif;color:#efe3c6;overflow:hidden;
+        font-family:inherit;color:#efe3c6;overflow:hidden;
         display:flex;align-items:center;gap:12px;padding:10px 14px;box-sizing:border-box;height:100vh;}
       .ring{position:relative;width:128px;height:128px;flex:none;display:grid;place-items:center;}
       .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);}
@@ -1363,10 +1305,6 @@ function seedTasks(){
 function boot(){
   if(!S.shop.length) S.shop=seedShop();
   document.querySelectorAll(".navitem").forEach(el=>{ el.onclick=()=>go(el.dataset.view); });
-  document.getElementById("btnMusic").onclick=()=>{
-    if(Music.playing()) Music.stop(); else Music.start(S.music||"cloud");
-    renderHeader(); if(currentView==="tai") renderTai();
-  };
   document.getElementById("btnPip").onclick=togglePip;
 
   if(!S.ready){
